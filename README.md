@@ -4,7 +4,21 @@ Three small AI agents that run the [@the2amthinker_](https://www.instagram.com/t
 
 The page posts relatable, sad-but-real quotes as short reels. These agents find the feeling, make it beautiful, and learn what works. **Every post is previewed and approved by a human before it goes live** — the agents prepare, the human decides.
 
-## The three agents
+## ✨ The house style (our signature)
+
+Inspired by viral quote reels — a still scenic background, a centred quote, quiet music — recreated **originally**, never copying anyone's footage, words or music:
+
+1. **Full-bleed background** — the scenery covers the whole reel (1080×1920, edge to edge), and it **changes with the quote's feeling** every time. Sad → rain over the sea. Hopeful → sunrise on a hill. Bitter truth → a vast empty sky.
+2. **Quote in the middle**, elegant serif italic, revealing **word by word** so viewers stay till the last word.
+3. **Quiet ambient sound made in code** — soft rain/wind and a warm pad chord. No copyrighted audio, ever.
+4. **Every video unique** — particle mood (golden dust / slow rain / breathing glow), panel, placement and chord vary per render; a seed can reproduce a liked look exactly.
+5. **Still art, gentle motion only around it** — no zooming-forward.
+
+Art is original, in one of two house styles: *One Colour of Feeling* (grey pencil sketch, exactly one element in soft watercolour) or soft seedling-style illustration on light beige. The background is always built from the quote's meaning, so the picture itself tells the quote.
+
+📖 Full rules + scenery-by-feeling map: **[docs/STYLE.md](docs/STYLE.md)** · Worked pairings: **[examples/](examples/)**
+
+## 🤖 The three agents
 
 ### 🔎 Quote Video Finder — `agent.py`
 Finds quote videos people already love, scores them for fit with the page's style, and writes a dated report of the best ideas.
@@ -14,81 +28,59 @@ Finds quote videos people already love, scores them for fit with the page's styl
 - **Copyright rule:** found videos are for ideas, feeling and format only — never cut or copied. Everything posted is recreated originally.
 
 ### 🎬 Reel Beautifier — `beautify_reel.py`
-Turns original quote art into an attractive 1080×1920 reel:
-
-- **Full-bleed layout** — background art covers the whole reel, quote sits in the middle
-- **Word-by-word quote reveal**, so viewers stay till the last word
-- Gentle moving background (rain or golden dust), vignette + film grain
-- Soft ambient sound generated in code with SciPy — no copyrighted audio
-
-```bash
-python beautify_reel.py --layout fullbleed --style dust --duration 7 \
-  --image art.png --quote "your quote here" --out reel.mp4
-```
-
-`make_reel.py` and `make_video_reel.py` are the earlier card-style and moving-background makers.
+Turns original quote art into an attractive, unique 1080×1920 reel in the house style above. `make_reel.py` and `make_video_reel.py` are the earlier card-style and moving-background makers, kept for reference.
 
 ### 📈 Reach Analyst — `reach_analyst.py`
 Reads post insights, finds the pattern (which formats, themes and captions actually reach people), and draws reach charts with Matplotlib so the next post is smarter than the last.
 
-## How a post happens
+## 🔄 How a post happens
 
 1. **Find** — Quote Video Finder surfaces a relatable feeling that's working
-2. **Create** — original art in one of two house styles: *One Colour of Feeling* (grey pencil sketch, exactly one element in watercolour) or soft seedling-style illustration; background always built from the quote's meaning
-3. **Beautify** — Reel Beautifier renders the word-by-word full-bleed video
-4. **Approve** — human sees the preview first; nothing posts without a yes
+2. **Create** — an original quote + original art whose scenery matches its feeling
+3. **Beautify** — Reel Beautifier renders the full-bleed, word-by-word video
+4. **Approve** — a human sees the preview first; nothing posts without a yes
 5. **Learn** — Reach Analyst tracks views/shares/saves and feeds the pattern back
 
-## Setup
+## 🚀 Quickstart
 
 ```bash
+git clone https://github.com/itzvinam/2am-thinker-agents-Public.git
+cd 2am-thinker-agents-Public
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-## Run
+Make your first reel (bring your own art image):
+
+```bash
+.venv/bin/python beautify_reel.py \
+  --image art.png \
+  --quote "don't carry it all tonight. give it time — even the heaviest days learn how to pass." \
+  --out reel.mp4
+# defaults: --layout fullbleed --style auto (unique mood) --duration 6
+# liked the look? reuse the printed --seed to reproduce it exactly
+```
+
+Run the other agents:
 
 ```bash
 .venv/bin/python agent.py            # score candidates in results.json, write today's report
+.venv/bin/python reach_analyst.py    # insights patterns + reach chart
 .venv/bin/python beautify_reel.py --help
-.venv/bin/python reach_analyst.py
 ```
 
 Copy `results.example.json` to `results.json` and fill it with candidate videos to score.
 
-## Built with
+## 🗺️ Roadmap ideas
+
+- [ ] Auto-pick scenery mood from quote sentiment (rain for bitter, dust for hopeful…)
+- [ ] Caption/tag suggestions scored by Reach Analyst history
+- [ ] A small gallery of past renders (seeds + quotes) to reuse winning looks
+- [ ] Weekly reach digest the finder can learn from automatically
+- [ ] More particle moods: snowfall, falling petals, starfield
+
+## 🧰 Built with
 
 MoviePy · faster-whisper · ChromaDB · yt-dlp · Pillow · OpenCV · SciPy · Matplotlib — all free and open-source.
 
 *Made by [itzvinam](https://github.com/itzvinam) with Muse. 🌙*
-
-## House video style — fullbleed scenic (default since 2026-12-15) 🏔️
-Inspired by viral quote reels (still scenic background, centred quote,
-quiet music) — recreated **originally**, never copying anyone's
-footage, words or music:
-
-1. **Background covers the whole reel** (1080×1920, edge to edge).
-   Scenery is built from the quote's context/feeling, in One Colour
-   of Feeling or seedling art style — fresh scenery every time.
-2. **Quote centred in the middle**, elegant serif italic, revealing
-   **word by word** over a soft cream panel + text shadow for
-   readability over scenic art. Divider + signature under it.
-3. **Quiet ambient sound made in code** (SciPy): soft rain/wind +
-   warm pad chord. No copyrighted music, ever.
-4. **Every video unique**: `--style auto` (default) picks dust, rain
-   or glow per video; panel opacity, quote height and ambient chord
-   vary by `--seed` (same seed = same look; printed for reuse).
-5. Still art, gentle motion only around it — no zooming-forward.
-
-```
-python beautify_reel.py --image <our-art> --crop-top 0.30 \
-    --quote "your quote here." --out <reel.mp4>
-# defaults: --layout fullbleed --style auto · older look: --layout card
-```
-
-### Which agent does what
-- **Quote Video Finder** — finds relatable quote ideas/feeling/format
-  inspiration, never repeats, never copies.
-- **Reel Beautifier** — attractive, unique fullbleed video editing.
-- **Reach Analyst** — learns from insights what works.
-- Posting stays human-approved: preview first, post only on yes.
