@@ -1,0 +1,13 @@
+# Packages the agent needs, installed into .venv (all free/open-source).
+# Reinstall any time with:  .venv/bin/pip install -r requirements.txt
+faster-whisper==1.2.1   # 👂 ears: Whisper speech-to-text (MIT licence)
+chromadb==1.5.9         # 🧠 memory: local vector database (Apache-2.0)
+yt-dlp==2026.12.12      # fetch public video audio to study (Unlicense)
+Pillow==13.0.0          # image/text work for our quote art (MIT-CMU)
+numpy==2.5.5            # numbers engine MoviePy/Whisper rely on (BSD)
+opencv-python-headless==5.1.0.95  # image processing for MoviePy (Apache-2.0)
+# MoviePy itself is not pip-installed: we run the cloned repo in vendor/.
+scipy==1.18.1           # 🎧 sound shaping for our own ambient audio (BSD-3)
+matplotlib==3.11.2      # 📈 reach chart drawing (PSF/BSD-style licence)
+
+moviepy>=2.0            # video editing engine (MIT licence)
