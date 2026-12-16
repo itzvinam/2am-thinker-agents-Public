@@ -1,6 +1,6 @@
 # 🌙 2AM Thinker Agents
 
-Three small AI agents that run the [@the2amthinker_](https://www.instagram.com/the2amthinker_) quotes page — *verses whispered after midnight.*
+Five small AI agents that run the [@the2amthinker_](https://www.instagram.com/the2amthinker_) quotes page — *verses whispered after midnight.*
 
 The page posts relatable, sad-but-real quotes as short reels. These agents find the feeling, make it beautiful, and learn what works. **Every post is previewed and approved by a human before it goes live** — the agents prepare, the human decides.
 
@@ -18,7 +18,7 @@ Art is original, in one of two house styles: *One Colour of Feeling* (grey penci
 
 📖 Full rules + scenery-by-feeling map: **[docs/STYLE.md](docs/STYLE.md)** · Worked pairings: **[examples/](examples/)**
 
-## 🤖 The three agents
+## 🤖 The five agents
 
 ### 🔎 Quote Video Finder — `agent.py`
 Finds quote videos people already love, scores them for fit with the page's style, and writes a dated report of the best ideas.
@@ -29,6 +29,12 @@ Finds quote videos people already love, scores them for fit with the page's styl
 
 ### 🎬 Reel Beautifier — `beautify_reel.py`
 Turns original quote art into an attractive, unique 1080×1920 reel in the house style above. `make_reel.py` and `make_video_reel.py` are the earlier card-style and moving-background makers, kept for reference.
+
+### 🎨 Background Painter — `background_painter.py`
+Given a quote, detects its feeling (sad / hopeful / love / bitter / comfort / overthinking), plans fresh scenery in a house art style with an image prompt, picks the particle mood, and enforces the **single-use rule**: a background once used can never be used again (`used_backgrounds.json` registry; planning refuses repeats). Art generation itself is done by an image model from the prompt; the painter can also animate supplied art into a background loop.
+
+### 🚀 Full Pipeline — `pipeline.py`
+One command: quote → feeling → background plan → full-bleed centred word-by-word reel with calm ambient sound → caption with reach tags → preview summary. **Preview-first: it never posts.**
 
 ### 📈 Reach Analyst — `reach_analyst.py`
 Reads post insights, finds the pattern (which formats, themes and captions actually reach people), and draws reach charts with Matplotlib so the next post is smarter than the last.
@@ -64,6 +70,8 @@ Make your first reel (bring your own art image):
 Run the other agents:
 
 ```bash
+python3 background_painter.py --quote "you were my whole story. i was just a page in yours."
+.venv/bin/python pipeline.py --quote "you were my whole story. i was just a page in yours." --art art.webp --out reel.mp4
 .venv/bin/python agent.py            # score candidates in results.json, write today's report
 .venv/bin/python reach_analyst.py    # insights patterns + reach chart
 .venv/bin/python beautify_reel.py --help
@@ -73,7 +81,7 @@ Copy `results.example.json` to `results.json` and fill it with candidate videos 
 
 ## 🗺️ Roadmap ideas
 
-- [ ] Auto-pick scenery mood from quote sentiment (rain for bitter, dust for hopeful…)
+- [x] Auto-pick scenery mood from quote sentiment (Background Painter + Full Pipeline)
 - [ ] Caption/tag suggestions scored by Reach Analyst history
 - [ ] A small gallery of past renders (seeds + quotes) to reuse winning looks
 - [ ] Weekly reach digest the finder can learn from automatically

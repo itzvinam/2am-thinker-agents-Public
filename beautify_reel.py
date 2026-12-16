@@ -100,7 +100,7 @@ def paper_colour(art):
 # ---------------------------------------------------------------------------
 # 2) Original ambient sound: rain + warm pad, shaped by SciPy filters
 # ---------------------------------------------------------------------------
-def make_ambient_audio(duration, style, seed=7):
+def make_ambient_audio(duration, style, seed=7, calm=False):
     """Rain = filtered noise. Pad = soft sine chord (A minor add9).
     100% generated in code, so it is ours — no music copyright at all."""
     from scipy.signal import butter, sosfilt  # SciPy, BSD-3 licence
@@ -113,7 +113,7 @@ def make_ambient_audio(duration, style, seed=7):
     noise = rng.standard_normal(n)
     sos = butter(4, 1400, btype="lowpass", fs=SAMPLE_RATE, output="sos")
     rain = sosfilt(sos, noise)
-    rain_level = (0.16 if style == "rain" else 0.05) * float(rng.uniform(0.8, 1.15))
+    rain_level = (0.02 if calm else 0.16 if style == "rain" else 0.05) * float(rng.uniform(0.8, 1.15))
     rain = rain / (np.max(np.abs(rain)) + 1e-9) * rain_level
     # Slow swells so the rain breathes instead of hissing flat.
     rain *= 0.75 + 0.25 * np.sin(2 * math.pi * 0.07 * t)
@@ -129,11 +129,11 @@ def make_ambient_audio(duration, style, seed=7):
     for i, freq in enumerate(chord):
         swell = 0.6 + 0.4 * np.sin(2 * math.pi * (0.05 + 0.017 * i) * t + i)
         pad += np.sin(2 * math.pi * freq * t) * swell / (i + 2)
-    pad = pad / (np.max(np.abs(pad)) + 1e-9) * 0.20
+    pad = pad / (np.max(np.abs(pad)) + 1e-9) * (0.10 if calm else 0.20)
 
     mix = rain + pad
     # Gentle fade in/out so the loop point is invisible.
-    fade = int(0.9 * SAMPLE_RATE)
+    fade = int((1.4 if calm else 0.9) * SAMPLE_RATE)
     env = np.ones(n)
     env[:fade] = np.linspace(0, 1, fade)
     env[-fade:] = np.linspace(1, 0, fade)
@@ -233,7 +233,7 @@ def word_layout(quote, top_y):
 
 def make_beautified_reel(image_path, quote, signature, out_path, cover_path,
                          crop_top, crop_bottom, duration, style, with_audio,
-                         layout="fullbleed", seed=None):
+                         layout="fullbleed", seed=None, calm=False):
     if seed is None:
         seed = random.randrange(1, 10**9)
     rng = random.Random(seed)
@@ -329,7 +329,7 @@ def make_beautified_reel(image_path, quote, signature, out_path, cover_path,
     clip = VideoClip(paint, duration=duration)
     if with_audio:
         clip = clip.with_audio(AudioArrayClip(
-            make_ambient_audio(duration, style, seed), fps=SAMPLE_RATE))
+            make_ambient_audio(duration, style, seed, calm=calm), fps=SAMPLE_RATE))
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     clip.write_videofile(out_path, fps=FPS, codec="libx264",
                          audio_codec="aac" if with_audio else None,
@@ -355,6 +355,7 @@ def main():
     ap.add_argument("--seed", type=int, default=None,
                     help="variation seed; random if omitted, printed after")
     ap.add_argument("--no-audio", action="store_true")
+    ap.add_argument("--calm", action="store_true", help="calmer, quieter ambient bed, no rain hiss")
     ap.add_argument("--layout", choices=["fullbleed", "card"],
                     default="fullbleed", help="fullbleed is the house style")
     args = ap.parse_args()
@@ -362,7 +363,7 @@ def main():
     make_beautified_reel(os.path.expanduser(args.image), args.quote,
                          args.signature, os.path.expanduser(args.out), cover,
                          args.crop_top, args.crop_bottom, args.duration,
-                         args.style, not args.no_audio, args.layout, args.seed)
+                         args.style, not args.no_audio, args.layout, args.seed, calm=args.calm)
 
 
 if __name__ == "__main__":
